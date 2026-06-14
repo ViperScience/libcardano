@@ -22,8 +22,8 @@
 #define _CARDANO_CARDANO_HPP_
 
 #include <cardano/address.hpp>
-#include <cardano/bip39_dictionary.hpp>
 #include <cardano/bip32_ed25519.hpp>
+#include <cardano/bip39_dictionary.hpp>
 #include <cardano/ed25519.hpp>
 #include <cardano/encodings.hpp>
 #include <cardano/genesis.hpp>
@@ -32,6 +32,8 @@
 #include <cardano/mnemonic.hpp>
 #include <cardano/secmem.hpp>
 #include <cardano/stake_pool.hpp>
+#include <cardano/transaction.hpp>
+#include <cardano/tss.hpp>
 #include <cardano/util.hpp>
 #include <cardano/vrf.hpp>
 

@@ -62,6 +62,11 @@ build:
 test: build
     ctest --test-dir cmake-build-release/ --output-on-failure -T Test
 
+# Configure + build the example programs (Release, examples on) into cmake-build-release/
+examples:
+    cmake -S . -B cmake-build-release/ -D CMAKE_BUILD_TYPE=Release -D BUILD_LIBCARDANO_EXAMPLES=ON
+    cmake --build cmake-build-release/ --parallel 16
+
 # Run the tests then install the library system-wide (requires sudo)
 install: test
     sudo cmake --install cmake-build-release/

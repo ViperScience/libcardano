@@ -109,6 +109,7 @@ auto TransactionBuilder::addPoolRegistrationCertificate(
     uint64_t deposit
 ) -> TransactionBuilder&
 {
+    this->clearWitnessSet();
     this->tx_.transaction_body.certificates.emplace_back(std::move(cert));
     this->deposit_total_ += deposit;
     return *this;
@@ -117,6 +118,7 @@ auto TransactionBuilder::addPoolRegistrationCertificate(
 auto TransactionBuilder::addPoolRetirementCertificate(PoolRetirement cert
 ) -> TransactionBuilder&
 {
+    this->clearWitnessSet();
     this->tx_.transaction_body.certificates.emplace_back(std::move(cert));
     return *this;
 }  // TransactionBuilder::addPoolRetirementCertificate
@@ -126,6 +128,8 @@ auto TransactionBuilder::addStakeRegistrationCertificate(
     uint64_t deposit
 ) -> TransactionBuilder&
 {
+    this->clearWitnessSet();
+
     const auto key_hash = addr.toBytesRaw();
 
     auto cred = StakeCredential{};
@@ -144,6 +148,8 @@ auto TransactionBuilder::addStakeDeregistrationCertificate(
     const RewardsAddress& addr
 ) -> TransactionBuilder&
 {
+    this->clearWitnessSet();
+
     const auto key_hash = addr.toBytesRaw();
 
     auto cred = StakeCredential{};
@@ -154,6 +160,8 @@ auto TransactionBuilder::addStakeDeregistrationCertificate(
     cert.stake_credential = cred;
 
     this->tx_.transaction_body.certificates.emplace_back(std::move(cert));
+    // The deposit refund is consumed by the transaction when balancing.
+    this->input_total_ += this->key_deposit_;
     return *this;
 }  // TransactionBuilder::addStakeDeregistrationCertificate
 
@@ -162,6 +170,8 @@ auto TransactionBuilder::addStakeDelegationCertificate(
     std::span<const uint8_t, stake_pool::STAKE_POOL_ID_SIZE> pool_id
 ) -> TransactionBuilder&
 {
+    this->clearWitnessSet();
+
     const auto key_hash = addr.toBytesRaw();
 
     auto cred = StakeCredential{};

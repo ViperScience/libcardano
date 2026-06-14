@@ -1813,20 +1813,11 @@ using TransactionInput = shelley::TransactionInput;
 ///
 struct TransactionBody : public MapSerializable
 {
-    using CertType = std::variant<
-        StakeRegistration,
-        StakeDeregistration,
-        StakeDelegation,
-        PoolRegistration,
-        PoolRetirement,
-        GenesisKeyDelegation,
-        MoveInstantaneousRewardsCert>;
-
     std::set<TransactionInput> transaction_inputs{};
     std::vector<TransactionOutput> transaction_outputs{};
     Coin fee{};
     std::optional<Uint> ttl{};
-    std::vector<CertType> certificates{};
+    std::vector<Certificate> certificates{};
     Withdrawals withdrawals{};
     // std::optional<Update> update;
     // std::optional<MetadataHash> metadata_hash;

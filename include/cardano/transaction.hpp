@@ -404,6 +404,34 @@ class TransactionBuilder
     uint64_t min_fee_a_ = 44;
     uint64_t min_fee_b_ = 155381;
 
+    // The cost per serialized UTxO byte used for the Babbage era minimum
+    // output value rule. Defaults to the mainnet protocol parameter value but
+    // is setable if needed.
+    uint64_t coins_per_utxo_byte_ = 4310;
+
+    // The stake key registration deposit (refunded on deregistration).
+    // Defaults to the mainnet protocol parameter value but is setable if
+    // needed.
+    int64_t key_deposit_ = 2000000;
+
+    // Keep track of the total inputs for transaction balancing.
+    int64_t input_total_ = 0;  // must init to zero
+
+    // Keep track of the total deposits for transaction balancing.
+    int64_t deposit_total_ = 0;  // must init to zero
+
+    // Set when an input is added without value information, in which case the
+    // transaction cannot be auto-balanced.
+    bool missing_input_values_ = false;
+
+    /// Sum all the outgoing lovelaces (outputs, fee, and deposits).
+    [[nodiscard]] auto totalOutgoing() const -> int64_t;
+
+    /// Compute the Babbage era minimum lovelace value for an output:
+    /// (160 + serialized output size in bytes) * coins_per_utxo_byte.
+    [[nodiscard]] auto minUtxo(const babbage::TransactionOutput& output) const
+        -> int64_t;
+
   public:
     /// @brief Construct a transaction builder object.
     TransactionBuilder() : tx_{babbage::Transaction{}} {};
@@ -427,7 +455,17 @@ class TransactionBuilder
     /// @param id Transaction ID of the input UTxO.
     /// @param index Index of the input UTxO.
     /// @return A reference to the transaction builder.
+    /// @note A transaction containing inputs added without value information
+    /// cannot be auto-balanced with `balance`.
     auto addInput(std::span<const uint8_t> id, uint64_t index)
+        -> TransactionBuilder&;
+
+    /// @brief Add an input to the transaction.
+    /// @param id Transaction ID of the input UTxO.
+    /// @param index Index of the input UTxO.
+    /// @param value Value of the input UTxO in lovelaces.
+    /// @return A reference to the transaction builder.
+    auto addInput(std::span<const uint8_t> id, uint64_t index, uint64_t value)
         -> TransactionBuilder&;
 
     /// @brief Add an output transaction.
@@ -459,11 +497,56 @@ class TransactionBuilder
     auto addWithdrawal(const RewardsAddress& addr, uint64_t amount)
         -> TransactionBuilder&;
 
-    auto addMint(
-        const std::array<uint8_t, 32>& policy_id,
-        std::vector<std::span<const uint8_t>> asset_names,
-        std::vector<size_t> asset_counts
+    /// @brief Add a stake key registration certificate to the transaction.
+    /// @param addr A rewards address object containing the stake key hash.
+    /// @param deposit The stake key registration deposit in lovelaces.
+    /// @return A reference to the transaction builder.
+    auto addStakeRegistrationCertificate(
+        const RewardsAddress& addr,
+        uint64_t deposit
     ) -> TransactionBuilder&;
+
+    /// @brief Add a stake key deregistration certificate to the transaction.
+    /// @param addr A rewards address object containing the stake key hash.
+    /// @return A reference to the transaction builder.
+    /// @note The key deposit refund is credited to the transaction inputs for
+    /// balancing (set the deposit value with `setKeyDeposit` if it differs
+    /// from the protocol default).
+    auto addStakeDeregistrationCertificate(const RewardsAddress& addr
+    ) -> TransactionBuilder&;
+
+    /// @brief Add a stake delegation certificate to the transaction.
+    /// @param addr A rewards address object containing the stake key hash.
+    /// @param pool_id The ID (key hash) of the pool to delegate to.
+    /// @return A reference to the transaction builder.
+    auto addStakeDelegationCertificate(
+        const RewardsAddress& addr,
+        std::span<const uint8_t, stake_pool::STAKE_POOL_ID_SIZE> pool_id
+    ) -> TransactionBuilder&;
+
+    /// @brief Add a stake pool registration certificate to the transaction.
+    /// @param cert The pool registration certificate structure.
+    /// @param deposit The pool registration deposit in lovelaces (zero for
+    /// the re-registration of an already registered pool).
+    /// @return A reference to the transaction builder.
+    auto addPoolRegistrationCertificate(
+        PoolRegistration cert,
+        uint64_t deposit
+    ) -> TransactionBuilder&;
+
+    /// @brief Add a stake pool retirement certificate to the transaction.
+    /// @param cert The pool retirement certificate structure.
+    /// @return A reference to the transaction builder.
+    auto addPoolRetirementCertificate(PoolRetirement cert
+    ) -> TransactionBuilder&;
+
+    // TODO: Implement native asset minting. This requires multiasset support
+    // in the output value and transaction body (key 9) CBOR.
+    // auto addMint(
+    //     const std::array<uint8_t, 32>& policy_id,
+    //     std::vector<std::span<const uint8_t>> asset_names,
+    //     std::vector<size_t> asset_counts
+    // ) -> TransactionBuilder&;
 
     /// @brief Set the transaction fee.
     /// @param fee The transaction fee in lovelaces.
@@ -496,18 +579,22 @@ class TransactionBuilder
     /// @brief Compute the change and fee to balance the transaction.
     ///
     /// This function iteratively sets the fee and change values until the
-    /// transaction is completely balanced. Note that this requires the
-    /// transaction inputs to specify accurate value information. Additionally,
-    /// a change address must be set. Dummy signatures will be added based on
-    /// the provided number of expected witnesses in order to accurately
-    /// calculate the transaction fees.
+    /// transaction is completely balanced, i.e., inputs plus withdrawals and
+    /// refunds equal outputs plus fee and deposits. Note that this requires
+    /// the transaction inputs to specify accurate value information.
+    /// Additionally, a change address must be set. Dummy signatures will be
+    /// added based on the provided number of expected witnesses in order to
+    /// accurately calculate the transaction fees.
     ///
     /// This step should be executed just prior to final signature as modifying
     /// other transaction parameters may change the fees.
     ///
     /// @param numWitnesses Number of expected witnesses.
+    /// @param force If the leftover change is too small to form a valid
+    /// change output, burn it as extra fee instead of throwing.
     /// @return A reference to the transaction builder.
-    auto balance(uint32_t numWitnesses = 0) -> TransactionBuilder&;
+    auto balance(uint32_t numWitnesses = 0, bool force = false)
+        -> TransactionBuilder&;
 
     /// @brief Sign the transaction and add the signature to the witness set.
     /// @param skey An Ed25519 signing key.
@@ -584,6 +671,30 @@ class TransactionBuilder
     [[nodiscard]] auto getMinFeeB() const -> uint64_t
     {
         return this->min_fee_b_;
+    }
+
+    /// @brief Set the cost per serialized UTxO byte used for minimum output
+    /// value calculations.
+    /// @param new_coins_per_utxo_byte The new value for coinsPerUTxOByte.
+    auto setCoinsPerUtxoByte(uint64_t new_coins_per_utxo_byte) -> void
+    {
+        this->coins_per_utxo_byte_ = new_coins_per_utxo_byte;
+    }
+
+    /// @brief Access the coinsPerUTxOByte value used for minimum output value
+    /// calculations.
+    /// @return The coinsPerUTxOByte value.
+    [[nodiscard]] auto getCoinsPerUtxoByte() const -> uint64_t
+    {
+        return this->coins_per_utxo_byte_;
+    }
+
+    /// @brief Set the stake key deposit refunded by deregistration
+    /// certificates.
+    /// @param new_key_deposit The new value for the key deposit.
+    auto setKeyDeposit(uint64_t new_key_deposit) -> void
+    {
+        this->key_deposit_ = static_cast<int64_t>(new_key_deposit);
     }
 };
 

@@ -90,15 +90,15 @@ auto babbage::TransactionBody::serializer() const -> cppbor::Map
         tx_body.add(3, this->ttl.value());
     }
 
-    //     if (certificates)
-    //     {
-    //         // auto certificates_array = cppbor::Array{};
-    //         // for (auto const& certificate : certificates.value())
-    //         // {
-    //         //     certificates_array.add(certificate->serializer());
-    //         // }
-    //         // transaction_body.add(4, std::move(certificates_array));
-    //     }
+    if (!this->certificates.empty())
+    {
+        auto certificates_array = cppbor::Array{};
+        for (auto const& certificate : this->certificates)
+        {
+            certificates_array.add(certificate.serializer());
+        }
+        tx_body.add(4, std::move(certificates_array));
+    }
 
     if (this->withdrawals.size() > 0)
     {

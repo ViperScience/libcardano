@@ -89,6 +89,10 @@ toolchains:
       runner: native
       build_type: Release
       optimization: "3"
+      # Also compile the example programs. `cpx build`/`cpx test` have no flag
+      # for arbitrary -D defines, so the option is supplied here.
+      cmake_options:
+        - -DBUILD_LIBCARDANO_EXAMPLES=ON
       # cpx's native-toolchain path does NOT auto-inject the vcpkg toolchain file
       # (unlike `cpx build`/`cpx test`), so set it explicitly to keep this build
       # resolving dependencies through vcpkg + the custom registry. Without it the

@@ -13,15 +13,17 @@ Libcardano is an **offline** SDK: it focuses on key management, address derivati
 @section mainpage-features Features
 
 - Simple API exposing Cardano functionality and data types
-    - Byron and Shelley Addresses
-    - HD Wallets
-    - BIP-39 Mnemonic seed phrase generation (supporting all language lists)
-    - Stake pool keys and certificates
-    - Transactions
+    - Mnemonic seed phrases: BIP-39 generation and restoration (all standard language lists)
+    - HD wallets: BIP32-Ed25519 key derivation (CIP-1852), signing, and Daedalus-compatible key encryption
+    - Addresses (CIP-19): Byron bootstrap plus Shelley base, enterprise, and rewards addresses
+    - Transaction building (Babbage era): payments, rewards withdrawals, stake and pool certificates, automatic fee calculation and balancing (deposit and refund aware), and signing
+    - Stake pool tooling: cold, VRF, and KES keys, operational certificates and issue counters, registration and retirement certificates
+    - Threshold signatures (TSS): multi-party signing over BIP32-Ed25519 keys via additive or Shamir secret sharing key splits, producing standard Ed25519 signatures
     - Other ledger data structures e.g., certificates and block headers
 - Encodings: Base16, Base58, Bech32
 - Object serialization and de-serialization in CBOR formats
-- C++20
+- Offline by design: no node connection or network access required
+- Modern C++20
 
 <!-- --------------------------------------------------------------------------------------------------------------- -->
 

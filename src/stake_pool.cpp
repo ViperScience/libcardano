@@ -359,10 +359,8 @@ auto RegistrationCertificateManager::setMetadata(
     std::span<const uint8_t> hash
 ) -> void
 {
-    this->cert_.pool_params.pool_metadata.reset();
-    this->cert_.pool_params.pool_metadata.emplace(
-        metadata_url, util::makeByteArray<32>(hash)
-    );
+    this->cert_.pool_params.pool_metadata =
+        shelley::PoolMetadata{metadata_url, util::makeByteArray<32>(hash)};
 }  // RegistrationCertificateManager::setMetadata
 
 auto RegistrationCertificateManager::saveToFile(std::string_view fpath) const

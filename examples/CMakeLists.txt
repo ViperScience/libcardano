@@ -32,3 +32,5 @@ set(LIBCARDANO_EXAMPLE_LINK_LIBS
 
 # Add the examples
 add_subdirectory(generate_stake_pool_keys)
+add_subdirectory(wallet_keys_and_addresses)
+add_subdirectory(build_transaction)
