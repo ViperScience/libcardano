@@ -152,21 +152,22 @@ in a self-contained image:
 
     docker build -t libcardano:latest .
 
-### CMake FetchContent Dependencies
-CMake FetchContent is used to add functionality from the following external dependencies. 
+### Dependencies
+Libcardano depends on the following external libraries. As described in
+[Building from Source](#building-from-source), these are supplied by vcpkg (the
+default path) or, where a FetchContent fallback exists, fetched automatically by
+CMake at configure time. Botan and OpenSSL must be provided by vcpkg or the
+system. See the respective project documentation for installation instructions.
 
-* [Crypto++](https://github.com/ViperScience/cryptopp): Crypto++ is a free C++ class library of cryptographic schemes. The Viper Science fork adds public API methods to support BIP32-Ed25519 style keys used for Cardano wallets.
-* [Cryptopp-CMake](https://github.com/abdes/cryptopp-cmake): A modern CMake build project for Crypto++. Used by libcardano to pull in the Viper Science fork of Crypto++.
-* [Catch2](https://github.com/catchorg/Catch2): A unit testing framework for C++. Libcardano uses Catch2 for structuring unit tests, it is not included the library.
-* [Libcppbor](https://gitlab.com/viperscience/libcppbor): A modern C++ CBOR parser and generator. This library was originally part of the Android source code but was forked by Viper Science team in order to add a CMake build system and further enhancements for integration with libcardano.
-
-### External Dependencies
-Libcardano links with the following external dependencies. See the respective project documentation for installation instructions.
-
-* [Botan-3](https://botan.randombit.net/): Crypto and TLS for Modern C++. Botan is used to provide a significant portion of cryptographic tooling in libcardano such as random number generation, hashing of all kinds, encryption/decryption. etc. 
+* [Botan-3](https://botan.randombit.net/): Crypto and TLS for Modern C++. Botan is used to provide a significant portion of cryptographic tooling in libcardano such as random number generation, hashing of all kinds, encryption/decryption. etc. Pinned to version 3.7.1 when supplied via vcpkg.
+* [OpenSSL](https://www.openssl.org/): A robust, full-featured toolkit for general-purpose cryptography. Used as a dependency of the Botan library.
 * [libsodium](https://github.com/IntersectMBO/libsodium): A modern, portable, easy to use crypto library. The Cardano fork of libsodium provides implementations of the VRF keys used in the protocol. The basic Ed25519 functions are also used in libcardano.
+* [Libcppbor](https://gitlab.com/viperscience/libcppbor): A modern C++ CBOR parser and generator. This library was originally part of the Android source code but was forked by Viper Science team in order to add a CMake build system and further enhancements for integration with libcardano.
+* [nlohmann/json](https://github.com/nlohmann/json): JSON for Modern C++. Used by libcardano to parse JSON data such as Ogmios UTxO output.
 
-The provided Docker file demonstrates how to build and install the required dependencies and Cmake find scripts are also provided.
+#### Testing Only Dependencies
+* [Catch2](https://github.com/catchorg/Catch2): A unit testing framework for C++. Libcardano uses Catch2 for structuring unit tests, it is not included in the library.
+* [Boost.Multiprecision](https://github.com/boostorg/multiprecision): Extended-precision arithmetic types for C++. Used only by the unit-test suite, it is not included in the library.
 
 ## License
 
