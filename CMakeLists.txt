@@ -306,6 +306,7 @@ if(CARDANO_IS_TOP_LEVEL OR ENABLE_CARDANO_INSTALL)
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/address.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/bip32_ed25519.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/bip39_dictionary.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/curve25519.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/ed25519.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/encodings.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/genesis.hpp
@@ -316,6 +317,7 @@ if(CARDANO_IS_TOP_LEVEL OR ENABLE_CARDANO_INSTALL)
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/serialization.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/stake_pool.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/transaction.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/tss.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/util.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/cardano/vrf.hpp
     )
