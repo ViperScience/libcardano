@@ -79,6 +79,10 @@ class ChainPointer {
 /// @brief Interface class for all Shelley era addresses.
 class IShelleyAddress {
   public:
+    /// @brief Virtual destructor: derived addresses may be owned through this
+    /// interface.
+    virtual ~IShelleyAddress() = default;
+
     /// @brief Return the address as a byte array including the header byte.
     /// @return The address as a byte array.
     [[nodiscard]] virtual auto toBytes() const -> std::vector<uint8_t> = 0;
@@ -90,6 +94,15 @@ class IShelleyAddress {
     /// @brief Encode the address as a CIP-0005 compliant bech32 string.
     /// @return The bech32 encoded address.
     [[nodiscard]] virtual auto toBech32() const -> std::string = 0;
+
+  protected:
+    // Only derived classes construct, copy or move the interface part, so an
+    // address can't be sliced through an IShelleyAddress reference.
+    IShelleyAddress() = default;
+    IShelleyAddress(const IShelleyAddress&) = default;
+    IShelleyAddress(IShelleyAddress&&) noexcept = default;
+    auto operator=(const IShelleyAddress&) -> IShelleyAddress& = default;
+    auto operator=(IShelleyAddress&&) noexcept -> IShelleyAddress& = default;
 };
 
 /// @brief A Cardano base address object.

@@ -69,7 +69,9 @@ The protocol math relies on Ed25519 scalar (mod the group order ℓ) and curve-p
 Cardano ledger structures are CBOR-encoded. Serialization uses the ViperScience fork of **libcppbor** (also pulled by FetchContent). Look at existing era files (e.g. `src/babbage/transaction.cpp`) for the encoding patterns before writing new ones.
 
 ### CMake integration surface
-Consumers can pull libcardano in three ways: `add_subdirectory`, installed `find_package(Cardano)`, or `FetchContent`. When changing the public CMake interface or installed headers list, update `CMakeLists.txt` in three places: `CARDANO_SOURCES`, `CARDANO_HEADERS` (install list), and (if relevant) `cmake/Config.cmake.in`. The `cmake/cmake_integration_test/` project is exercised by CI to catch regressions in the installed package.
+Consumers can pull libcardano in three ways: `add_subdirectory`, installed `find_package(Cardano)`, or `FetchContent`. When changing the public CMake interface or installed headers list, update `CMakeLists.txt` in three places: `CARDANO_SOURCES`, `CARDANO_HEADERS` (install list), and (if relevant) `cmake/Config.cmake.in`. The `cmake/cmake_integration_test/` project is exercised by CI to catch regressions in the installed package. `cmake/cmake_subdirectory_test/` does the same for `add_subdirectory` consumers (no tests or install rules leak into the parent project). Top-level-only behaviour keys off `CARDANO_IS_TOP_LEVEL` (= `PROJECT_IS_TOP_LEVEL`).
+
+Public headers must compile on their own and stay clean under strict consumer flags: the `cardano_header_check` target (built with the tests) compiles one translation unit per header with `-Wnon-virtual-dtor -Wold-style-cast -Wsign-conversion` and friends plus `-Werror`. Polymorphic interfaces need a virtual destructor; use C++ casts in headers.
 
 ## Conventions
 

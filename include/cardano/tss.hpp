@@ -22,6 +22,7 @@
 #define _CARDANO_TSS_HPP_
 
 // Standard library headers
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <span>

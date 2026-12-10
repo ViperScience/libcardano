@@ -284,8 +284,9 @@ class SumKesSignature
         std::string_view msg
     ) const -> bool
     {
-        const auto msg_bytes =
-            std::span<const uint8_t>((const uint8_t*)msg.data(), msg.size());
+        const auto msg_bytes = std::span<const uint8_t>(
+            reinterpret_cast<const uint8_t*>(msg.data()), msg.size()
+        );
         return this->verify(period, pk, msg_bytes);
     }  // sign
 
@@ -401,8 +402,9 @@ class SumKesCompactSignature
         std::string_view msg
     ) const -> bool
     {
-        const auto msg_bytes =
-            std::span<const uint8_t>((const uint8_t*)msg.data(), msg.size());
+        const auto msg_bytes = std::span<const uint8_t>(
+            reinterpret_cast<const uint8_t*>(msg.data()), msg.size()
+        );
         return this->verify(period, pk, msg_bytes);
     }  // sign
 
@@ -678,8 +680,9 @@ class SumKesPrivateKey
     [[nodiscard]] auto sign(std::string_view msg
     ) const -> SumKesSignature<Depth>
     {
-        const auto msg_bytes =
-            std::span<const uint8_t>((const uint8_t*)msg.data(), msg.size());
+        const auto msg_bytes = std::span<const uint8_t>(
+            reinterpret_cast<const uint8_t*>(msg.data()), msg.size()
+        );
         return this->sign(msg_bytes);
     }  // sign
 
@@ -690,8 +693,9 @@ class SumKesPrivateKey
     [[nodiscard]] auto signCompact(std::string_view msg
     ) const -> SumKesCompactSignature<Depth>
     {
-        const auto msg_bytes =
-            std::span<const uint8_t>((const uint8_t*)msg.data(), msg.size());
+        const auto msg_bytes = std::span<const uint8_t>(
+            reinterpret_cast<const uint8_t*>(msg.data()), msg.size()
+        );
         return this->signCompact(msg_bytes);
     }  // signsignCompact
 

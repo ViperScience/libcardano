@@ -32,8 +32,9 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE "Release")
 endif()
 
-# Determine if this is the top-level project
-set(CARDANO_IS_TOP_LEVEL ${CMAKE_PROJECT_NAME} STREQUAL ${PROJECT_NAME})
+# Determine if this is the top-level project (false under add_subdirectory / FetchContent).
+# PROJECT_IS_TOP_LEVEL needs CMake 3.21; the minimum above is 3.25.
+set(CARDANO_IS_TOP_LEVEL ${PROJECT_IS_TOP_LEVEL})
 
 # Only do these if this is the main project, and not if it is included through
 # add_subdirectory.

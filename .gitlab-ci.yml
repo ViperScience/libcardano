@@ -35,6 +35,17 @@ cmake-integration-test:
     - cmake --build cmake-build-release/ --parallel 4
     - ./cmake-build-release/cmake_integration_test
 
+# libcardano consumed through add_subdirectory: must not register its tests or install
+# rules, and must still build and link (cmake/cmake_subdirectory_test).
+cmake-subdirectory-test:
+  image: "${CI_REGISTRY_IMAGE}:latest"
+  stage: test
+  script:
+    - cd /opt/cmake/cmake_subdirectory_test
+    - cmake -S . -B cmake-build-release/ -D CMAKE_BUILD_TYPE=Release
+    - cmake --build cmake-build-release/ --parallel 4
+    - ctest --test-dir cmake-build-release/ --output-on-failure
+
 pages:
   image: "${CI_REGISTRY_IMAGE}:latest"
   stage: deploy

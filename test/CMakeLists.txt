@@ -43,7 +43,8 @@ endif()
 # which makes `COMPONENTS multiprecision` fail. Finding the umbrella package and
 # aliasing the header target is sufficient.
 if(NOT CARDANO_PREFER_FETCHCONTENT)
-    find_package(Boost QUIET)
+    # CONFIG: the FindBoost module is deprecated (policy CMP0167, CMake >= 3.30).
+    find_package(Boost CONFIG QUIET)
 endif()
 if(Boost_FOUND)
     message(STATUS "libcardano: Boost found via find_package (${Boost_DIR})")
@@ -230,5 +231,35 @@ add_custom_target(cardano_tests)
 foreach(_target IN LISTS _cardano_test_targets)
     if(_target MATCHES "^test_")
         add_dependencies(cardano_tests ${_target})
+        # test_utils.hpp uses Boost.Multiprecision (header-only). A system Boost in
+        # /usr/include hid the missing link; the FetchContent Boost needs it explicit.
+        target_link_libraries(${_target} PRIVATE Boost::multiprecision)
     endif()
 endforeach()
+
+################################################################################
+# Public headers: each compiles on its own, clean under strict consumer flags
+################################################################################
+# One translation unit per public header, built with a stricter warning set than the
+# library's own sources (consumers such as Dark Slither's dsmgr compile with these and
+# -Werror). A new virtual interface without a virtual destructor, or a C-style cast in a
+# header, fails this target, not a downstream build.
+if(CMAKE_CXX_COMPILER_ID MATCHES ".*Clang|GNU")
+    file(GLOB CARDANO_PUBLIC_HEADERS CONFIGURE_DEPENDS
+         "${CMAKE_CURRENT_SOURCE_DIR}/../include/cardano/*.hpp")
+    set(CARDANO_HEADER_CHECK_SOURCES)
+    foreach(header IN LISTS CARDANO_PUBLIC_HEADERS)
+        get_filename_component(name "${header}" NAME)
+        set(tu "${CMAKE_CURRENT_BINARY_DIR}/header_check/${name}.cpp")
+        file(GENERATE OUTPUT "${tu}" CONTENT "#include <cardano/${name}>\n")
+        list(APPEND CARDANO_HEADER_CHECK_SOURCES "${tu}")
+    endforeach()
+    add_library(cardano_header_check OBJECT ${CARDANO_HEADER_CHECK_SOURCES})
+    target_link_libraries(cardano_header_check PRIVATE cardano)
+    set_target_properties(cardano_header_check PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+    target_compile_options(cardano_header_check PRIVATE
+        -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion
+        -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual -Wformat=2
+        -Wimplicit-fallthrough -Werror
+    )
+endif()
